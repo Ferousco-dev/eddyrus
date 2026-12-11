@@ -4,9 +4,9 @@ import { VolumeHighIcon, VolumeOffIcon } from "@hugeicons/core-free-icons";
 import song from "../assets/audio/chill-lofi.m4a";
 
 // Soft lo-fi in the background ("Chill lofi inspired" by omfgdude, CC0).
-// Browsers block sound until the visitor interacts, so it starts on the first tap,
-// click or key press anywhere. Nothing downloads before that. The button turns it
-// off and on, and the choice is remembered. The file itself is mixed quiet, because
+// It tries to start by itself when the page opens. Browsers often block sound until
+// the visitor interacts, so then it starts on the first tap, click or key press
+// anywhere. The button turns it off and on, and the choice is remembered. The file itself is mixed quiet, because
 // iPhones ignore volume set from code.
 const STORAGE_KEY = "music";
 const VOLUME = 0.6;
@@ -43,20 +43,30 @@ export function BackgroundMusic() {
     if (el) fadeTo(el, 0, () => el.pause());
   };
 
-  // First interaction anywhere starts the music, unless the visitor turned it off before.
+  // Try to play as soon as the page opens. Where the browser blocks that (most phones,
+  // first visits), the first tap, click or key press anywhere starts it instead.
+  // Skipped if the visitor turned it off before.
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY) === "off") return;
+    const events = ["pointerdown", "touchend", "click", "keydown"] as const;
     const begin = (event: Event) => {
       if (button.current?.contains(event.target as Node)) return;
       remove();
       start();
     };
-    const remove = () => {
-      window.removeEventListener("pointerdown", begin);
-      window.removeEventListener("keydown", begin);
-    };
-    window.addEventListener("pointerdown", begin);
-    window.addEventListener("keydown", begin);
+    const remove = () => events.forEach((name) => window.removeEventListener(name, begin, true));
+    events.forEach((name) => window.addEventListener(name, begin, true));
+
+    const el = getAudio();
+    el.play()
+      .then(() => {
+        remove();
+        setPlaying(true);
+        fadeTo(el, VOLUME);
+      })
+      .catch(() => {
+        // Blocked: wait for the first interaction.
+      });
     return remove;
   }, []);
 
