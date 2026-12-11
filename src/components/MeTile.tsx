@@ -55,6 +55,17 @@ export function MeTile({ onOpen }: Props) {
         {profile.quote}
       </span>
 
+      <span className="me-hint" aria-hidden="true">
+        <span className="me-hint-text">
+          <span className="me-hint-click">click me</span>
+          <span className="me-hint-tap">tap me</span>
+        </span>
+        <svg className="me-hint-arrow" viewBox="0 0 48 32" width="40" height="27">
+          <path d="M44 6C34 4 22 8 12 22" />
+          <path d="M8 13 11 23 21 21" />
+        </svg>
+      </span>
+
       <span className="me-pill">
         <span className="me-pill-label">{home.tileLabel}</span>
         <span className="me-pill-hover" aria-hidden="true">

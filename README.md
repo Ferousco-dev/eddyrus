@@ -36,4 +36,4 @@ The design is inspired by [pixelwrld.co](https://pixelwrld.co), Roman Tesliuk's 
 
 The iPhone frame comes from the Lumo project.
 
-Background music: "Chill lofi inspired" by omfgdude on [OpenGameArt](https://opengameart.org/content/chill-lofi-inspired), released as CC0. It is compressed to `src/assets/audio/chill-lofi.m4a` (56 kbps AAC, with the volume lowered in the file).
+Background music: "Chill lofi inspired" by omfgdude on [OpenGameArt](https://opengameart.org/content/chill-lofi-inspired), released as CC0. It is compressed to `src/assets/audio/chill-lofi.m4a` (48 kbps HE-AAC, with the volume lowered in the file).

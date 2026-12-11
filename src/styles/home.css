@@ -220,6 +220,68 @@
   opacity: 0;
 }
 
+/* Small handwritten "click me" with an arrow pointing at the photo. Hides on hover. */
+.me-hint {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: calc(50% + 62px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--ink-soft);
+  pointer-events: none;
+  transform: rotate(-6deg);
+  transition: opacity 0.2s ease;
+}
+
+.me-hint-text {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  margin-left: 22px;
+}
+
+.me-hint-tap {
+  display: none;
+}
+
+.me-hint-arrow {
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: me-hint-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes me-hint-nudge {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-4px, 3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-hint-arrow {
+    animation: none;
+  }
+}
+
+@media not all and (hover: hover) {
+  .me-hint-click {
+    display: none;
+  }
+  .me-hint-tap {
+    display: inline;
+  }
+}
+
 /* Stickers: hidden and small until hover. Positions are each sticker's top-left from the tile centre. */
 .me-stickers {
   position: absolute;
@@ -426,6 +488,10 @@
 
   .me:is(:hover, :focus-visible) .me-pill {
     top: 247px;
+  }
+
+  .me:is(:hover, :focus-visible) .me-hint {
+    opacity: 0;
   }
 
   .me:is(:hover, :focus-visible) .me-pill-label {

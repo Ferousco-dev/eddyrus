@@ -27,3 +27,4 @@
 - Moved the security headers to `vercel.json` for Vercel hosting (and allowed the site's own audio). The share image now uses the full address on edison.testflow.com.ng. Rewrote the README.
 - The music now tries to start by itself when the page opens. Where the browser blocks that, the first tap, click or key press anywhere starts it.
 - Removed the blue tap flash on phones and the outline after mouse clicks. Keyboard focus rings stay.
+- Added a small handwritten "click me" arrow by the photo ("tap me" on phones). It hides on hover. Shrank the song from 853 KB to 678 KB by switching to HE-AAC, which keeps music sounding full at low sizes.
