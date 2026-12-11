@@ -6,7 +6,8 @@ import song from "../assets/audio/chill-lofi.m4a";
 // Soft lo-fi in the background ("Chill lofi inspired" by omfgdude, CC0).
 // It tries to start by itself when the page opens. Browsers often block sound until
 // the visitor interacts, so then it starts on the first tap, click or key press
-// anywhere. The button turns it off and on, and the choice is remembered. The file itself is mixed quiet, because
+// anywhere. It keeps playing when the visitor switches tabs. The button turns it off
+// and on, and the choice is remembered. The file itself is mixed quiet, because
 // iPhones ignore volume set from code.
 const STORAGE_KEY = "music";
 const VOLUME = 0.6;
@@ -29,7 +30,8 @@ export function BackgroundMusic() {
 
   const start = () => {
     const el = getAudio();
-    el.play()
+    return el
+      .play()
       .then(() => {
         setPlaying(true);
         fadeTo(el, VOLUME);
@@ -43,46 +45,28 @@ export function BackgroundMusic() {
     if (el) fadeTo(el, 0, () => el.pause());
   };
 
-  // Try to play as soon as the page opens. Where the browser blocks that (most phones,
-  // first visits), the first tap, click or key press anywhere starts it instead.
-  // Skipped if the visitor turned it off before.
+  // Try to play as soon as the page opens. Browsers that block that (most phones, first
+  // visits) allow it on the first tap, click or key press, so every one of those tries
+  // again while the music is not playing. That also restarts it if the phone paused it,
+  // for example after a call. Only the events that count as a real tap are used:
+  // a finger touching down (pointerdown) is not enough for phones.
+  // Nothing happens if the visitor turned the music off.
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY) === "off") return;
-    const events = ["pointerdown", "touchend", "click", "keydown"] as const;
-    const begin = (event: Event) => {
+    const events = ["pointerup", "touchend", "click", "keydown"] as const;
+    const resume = (event: Event) => {
+      if (localStorage.getItem(STORAGE_KEY) === "off") return;
       if (button.current?.contains(event.target as Node)) return;
-      remove();
-      start();
+      const el = getAudio();
+      if (!el.paused) return;
+      void start();
     };
-    const remove = () => events.forEach((name) => window.removeEventListener(name, begin, true));
-    events.forEach((name) => window.addEventListener(name, begin, true));
-
-    const el = getAudio();
-    el.play()
-      .then(() => {
-        remove();
-        setPlaying(true);
-        fadeTo(el, VOLUME);
-      })
-      .catch(() => {
-        // Blocked: wait for the first interaction.
-      });
-    return remove;
+    events.forEach((name) => window.addEventListener(name, resume, true));
+    if (localStorage.getItem(STORAGE_KEY) !== "off") void start();
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, resume, true));
+      audio.current?.pause();
+    };
   }, []);
-
-  // Pause while the tab is hidden, pick up again when it comes back.
-  useEffect(() => {
-    const onVisibility = () => {
-      const el = audio.current;
-      if (!el || !playing) return;
-      if (document.hidden) el.pause();
-      else void el.play().catch(() => setPlaying(false));
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [playing]);
-
-  useEffect(() => () => audio.current?.pause(), []);
 
   const toggle = () => {
     if (playing) {
