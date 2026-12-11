@@ -82,3 +82,19 @@ button {
   border-radius: 50%;
   background: #fff;
 }
+
+/* No blue flash when tapping on phones, and no outline after a mouse click.
+   Keyboard users still get the focus ring from :focus-visible. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button,
+a {
+  -webkit-touch-callout: none;
+  user-select: none;
+}

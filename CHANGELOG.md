@@ -26,3 +26,4 @@
 - Added soft lo-fi background music ("Chill lofi inspired" by omfgdude, CC0). It starts on the first tap, has an on/off button at the top left, remembers when it is turned off, and pauses when the tab is hidden. The file is 853 KB and only downloads after that first tap.
 - Moved the security headers to `vercel.json` for Vercel hosting (and allowed the site's own audio). The share image now uses the full address on edison.testflow.com.ng. Rewrote the README.
 - The music now tries to start by itself when the page opens. Where the browser blocks that, the first tap, click or key press anywhere starts it.
+- Removed the blue tap flash on phones and the outline after mouse clicks. Keyboard focus rings stay.
