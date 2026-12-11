@@ -1,0 +1,585 @@
+/* "Read about me" page. Measured from pixelwrld.co's collab page at 1440 x 900:
+   a full-screen sheet that springs up from below and slides back down on close. */
+
+html.is-locked,
+html.is-locked body {
+  overflow: hidden;
+}
+
+.page {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 -40px;
+  padding-bottom: 40px;
+  background: var(--paper);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.45, 0, 0.2, 1),
+    visibility 0s linear 0.45s;
+}
+
+.page.is-open {
+  transform: translateY(0);
+  visibility: visible;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 1.22, 0.3, 1),
+    visibility 0s;
+}
+
+.page-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 100px 20px 180px;
+}
+
+.page-close {
+  position: absolute;
+  z-index: 2;
+  top: 60px;
+  right: 60px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.05);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.page-close:hover {
+  background: rgb(0 0 0 / 0.09);
+}
+
+.page-close:active {
+  transform: scale(0.94);
+}
+
+.page-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Hero ---------- */
+
+.page-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.page-avatar {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.page-avatar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 58px;
+  background: linear-gradient(rgb(247 247 247 / 0), var(--paper) 79%);
+}
+
+.page-avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff);
+}
+
+.page-avatar-badge {
+  position: absolute;
+  z-index: 1;
+  right: -4px;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sticker);
+  transform: rotate(-12deg);
+}
+
+.page-hero h1 {
+  margin: 30px 0 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 34px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease-spring), filter 0.2s ease;
+}
+
+.page-button:hover {
+  filter: brightness(1.06);
+}
+
+.page-button:active {
+  transform: scale(0.97);
+}
+
+.page-button--blue {
+  margin-top: 30px;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: inset 0 1px 0 1px rgb(140 194 255);
+}
+
+.page-button--gray {
+  width: 100%;
+  margin-top: 30px;
+  background: #e3e3e3;
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 1px rgb(245 246 247);
+}
+
+.page-button--gray:hover {
+  filter: brightness(0.97);
+}
+
+/* ---------- Project showcase ---------- */
+
+.page-show {
+  max-width: 1100px;
+  margin: 10px auto 0;
+}
+
+.page-show-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 560px;
+}
+
+.page-slide {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.97);
+  transition: opacity 0.4s ease, filter 0.4s ease, transform 0.5s var(--ease-out);
+  pointer-events: none;
+}
+
+.page-slide[aria-hidden="false"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.page-slide::before {
+  content: "";
+  position: absolute;
+  inset: 8% 12%;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+}
+
+.page-slide--testflow::before {
+  background: #b9d4ff;
+}
+
+.page-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.page-arrow:hover {
+  color: var(--ink);
+  background: rgb(0 0 0 / 0.05);
+}
+
+.page-arrow--prev {
+  left: 40px;
+}
+
+.page-arrow--next {
+  right: 40px;
+}
+
+.page-caption {
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+/* iPhone frame from Lumo (978x2000) with the screenshot sitting in its screen area. */
+.iphone {
+  position: relative;
+  width: 240px;
+  aspect-ratio: 978 / 2000;
+  filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.18));
+}
+
+/* The screen, sized like a real iPhone (390 x 844 pt). cqw units scale the status
+   bar with the phone: 1cqw is 1% of the screen width. */
+.iphone-screen {
+  position: absolute;
+  inset: 2.5% 5.32%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 15% / 6.9%;
+  background: #0b0b0b;
+  container-type: inline-size;
+  color: #fff;
+}
+
+.ios-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 13.8cqw;
+  padding: 1.6cqw 6.4cqw 0 8.6cqw;
+  font-size: 4.4cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ios-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5cqw;
+  fill: currentColor;
+}
+
+.ios-bar-right svg {
+  height: 3.1cqw;
+  width: auto;
+}
+
+.iphone-shot {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.ios-home {
+  position: absolute;
+  bottom: 2.2cqw;
+  left: 50%;
+  width: 34cqw;
+  height: 1.3cqw;
+  border-radius: 1cqw;
+  background: #fff;
+  transform: translateX(-50%);
+}
+
+/* Light apps (TestFlow): light status bar with dark text and a dark home bar. */
+.iphone--light .iphone-screen {
+  background: #f6f8fb;
+  color: #111;
+}
+
+/* The whole app screen fits, so its tab bar sits above the home bar like on a real
+   iPhone. The home bar covers the Android gesture bar in the screenshot. */
+.iphone--light .iphone-shot {
+  object-fit: contain;
+  object-position: top center;
+}
+
+.iphone--light .ios-home {
+  bottom: 1.4cqw;
+  background: #111;
+}
+
+/* TestFlow: three phones, the middle one larger and in front. */
+.phones {
+  display: flex;
+  align-items: center;
+}
+
+.phone--side {
+  width: 200px;
+}
+
+.phone--side:first-child {
+  margin-right: -36px;
+  transform: rotate(-6deg);
+}
+
+.phone--side:last-child {
+  margin-left: -36px;
+  transform: rotate(6deg);
+}
+
+.phone--front {
+  z-index: 1;
+}
+
+.iphone-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Text sections ---------- */
+
+.page-section {
+  max-width: 600px;
+  margin: 110px auto 0;
+}
+
+.page-section h2,
+.page-connect h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.page-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 30px;
+}
+
+.page-columns p,
+.page-lede,
+.page-connect p,
+.page-end p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.page-lede {
+  margin-top: 30px;
+}
+
+.page-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-list li {
+  display: flex;
+  gap: 18px;
+  min-height: 68px;
+}
+
+.page-list-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 6px rgb(0 0 0 / 0.1);
+}
+
+.page-list-icon--media {
+  background: #fff;
+}
+
+.page-list-icon--testflow,
+.page-list-icon--nacos,
+.page-list-icon--rep {
+  background: #fff;
+}
+
+.page-list-icon img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.page-list li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.page-list strong {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.page-list li > span:last-child > span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Let's connect ---------- */
+
+.page-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 600px;
+  margin: 110px auto 0;
+  padding: 48px;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.05);
+  text-align: center;
+}
+
+.page-connect-art {
+  margin-bottom: 14px;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 8px 14px rgb(0 122 255 / 0.22));
+}
+
+.page-connect p {
+  max-width: 380px;
+  margin-top: 10px;
+}
+
+.page-end {
+  max-width: 300px;
+  margin: 36px auto 0;
+  text-align: center;
+}
+
+.page-end .page-signoff {
+  margin-top: 60px;
+  color: var(--ink-soft);
+  font-family: var(--font-hand);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.05;
+  transform: rotate(-4deg);
+}
+
+/* ---------- Phones ---------- */
+
+/* Phones: pixelwrld.co's collab page measured at 375px wide. Text keeps its desktop
+   size; the page gets 40px side margins and full-width buttons. */
+@media (max-width: 799px) {
+  .page-scroll {
+    padding: 100px 40px 160px;
+  }
+
+  .page-close {
+    top: 21px;
+    right: 20px;
+    background: #e9e9e9;
+  }
+
+  .page-button {
+    width: 100%;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+
+  .page-show {
+    margin: 30px -30px 0;
+  }
+
+  .page-show-stage {
+    height: 270px;
+  }
+
+  .iphone {
+    width: 128px;
+  }
+
+  .phone--side {
+    width: 104px;
+  }
+
+  .phone--side:first-child {
+    margin-right: -22px;
+  }
+
+  .phone--side:last-child {
+    margin-left: -22px;
+  }
+
+  .page-arrow--prev {
+    left: 0;
+  }
+
+  .page-arrow--next {
+    right: 0;
+  }
+
+  .page-caption {
+    margin-top: 16px;
+  }
+
+  .page-section,
+  .page-connect {
+    margin-top: 80px;
+  }
+
+  .page-columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .page-connect {
+    margin-inline: -20px;
+    padding: 48px 36px;
+  }
+
+  .page-connect .page-button {
+    width: 100%;
+  }
+}
