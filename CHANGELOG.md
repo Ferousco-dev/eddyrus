@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Removed encoded code a stolen login force-pushed into the build and script files.
 - Set up the project: Vite, React and strict TypeScript, Satoshi font, Hugeicons, base design tokens.
 - Added the rules (`RULE.md`), git hooks, CI and a check script that blocks banned fonts, icon sets, emoji icons, purple gradients, em dashes, secrets and heavy images.
 - Added the official NACOS, OAU and TestFlow logos.
